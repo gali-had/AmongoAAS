@@ -1,5 +1,7 @@
-def print_hi(name):
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+import src.mongo_writer
 
-if __name__ == '__main__':
-    print_hi('mmmmmm')
+
+
+
+if __name__ == "__main__":
+    src.mongo_writer.get_database()
