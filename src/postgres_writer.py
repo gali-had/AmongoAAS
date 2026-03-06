@@ -23,20 +23,20 @@ def get_db_engine():
     return create_engine("postgresql://postgres:postgres@localhost:5432/mongo_metadata")
 
 
+engine = get_db_engine()
+Session = sessionmaker(bind=engine)
+Base.metadata.create_all(engine)
+
+
 def write_deployment(db_name: str, status: str, username: str):
     while True:
         try:
-            db_engine = get_db_engine()
-            c = db_engine.connect()
+            c = engine.connect()
             c.close()
             break
         except Exception as e:
             LOGGER.warning(f"++++ Retrying connection to the database because of: {e} ++++")
             time.sleep(1)
-
-    engine = get_db_engine()
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine)
 
     with Session() as session:
         row = Deployment(db_name=db_name, status=status, username=username)
@@ -46,3 +46,8 @@ def write_deployment(db_name: str, status: str, username: str):
 
     LOGGER.info(f"Inserted deployment id={row.id}")
     return row.id
+
+
+def get_deployment_by_id(deployment_id: int):
+    with Session() as session:
+        return session.get(Deployment, deployment_id)

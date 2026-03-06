@@ -1,5 +1,10 @@
-import src.mongo_writer
+from fastapi import FastAPI
+import uvicorn
+from src.routers import router
 
+
+app = FastAPI()
+app.include_router(router)
 
 if __name__ == "__main__":
-    src.mongo_writer.write_to_mongo()
+    uvicorn.run(app, host="0.0.0.0", port=8000)
